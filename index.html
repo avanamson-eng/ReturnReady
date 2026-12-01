@@ -99,4 +99,192 @@
 
             <div class="pricing-card" data-plan="Unlimited" tabindex="0" role="button" aria-pressed="false">
               <h3>Unlimited</h3>
-     
+              <div class="price">$50 <small style="font-weight:400">/ month</small></div>
+              <div class="muted">Unlimited pickups, priority scheduling</div>
+              <div><a class="plan-link" href="#signup" data-plan="Unlimited">Choose Unlimited</a></div>
+            </div>
+          </div>
+
+          <!-- Central form -->
+          <form id="waitlist-form" class="form-card" onsubmit="return handleWaitlistSubmit(event)">
+            <input type="hidden" id="selectedPlan" name="plan" value="Basic" />
+
+            <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
+              <strong>Selected plan:</strong>
+              <div class="current-plan" id="planLabel">Basic</div>
+              <div style="margin-left:auto;color:var(--muted);font-size:0.9rem">One clear CTA</div>
+            </div>
+
+            <div class="form-row">
+              <label for="name">Full name</label>
+              <input id="name" name="name" type="text" required placeholder="Jane Doe" autocomplete="name" />
+            </div>
+
+            <div class="form-row">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" required placeholder="you@example.com" autocomplete="email" />
+            </div>
+
+            <div class="form-row">
+              <label for="mobile">Mobile phone</label>
+              <input id="mobile" name="mobile" type="tel" required placeholder="(555) 555-5555" autocomplete="tel" />
+            </div>
+
+            <div class="form-row compact" style="align-items:flex-end">
+              <div style="flex:1">
+                <label for="zip">ZIP (optional)</label>
+                <input id="zip" name="zip" type="text" placeholder="94107" />
+              </div>
+            </div>
+
+            <details class="more-options" style="margin-top:6px">
+              <summary>More options (optional)</summary>
+              <div class="form-row">
+                <label for="notes">Notes or pickup preferences</label>
+                <textarea id="notes" name="notes" rows="2" placeholder="Leave package by side door, call on arrival..." style="resize:vertical;padding:10px;border-radius:8px;border:1px solid #e6e8f0"></textarea>
+              </div>
+            </details>
+
+            <div class="form-actions">
+              <button type="submit" class="btn primary" id="submitBtn">Join Waitlist</button>
+              <a class="muted-link" href="#" id="privacyLink">Privacy policy</a>
+            </div>
+
+            <div id="formMsg" class="form-msg" aria-live="polite" style="display:none"></div>
+          </form>
+        </div>
+      </section>
+
+      <footer>
+        <p style="margin:6px 0">Questions? Reply to this page or contact pilot@returnready.example (replace with your contact).</p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // Apps Script web app URL (from user)
+    const ENDPOINT = 'https://script.google.com/macros/s/AKfycbztCY64Hyn52XCA7yNh-HFoF7C_TPQiqxN5JclKJx9b47v32K2QraAaahUwN3c0Xz8j/exec';
+
+    // Helper: select elements
+    const planCards = document.querySelectorAll('.pricing-card');
+    const planLinks = document.querySelectorAll('.plan-link');
+    const selectedPlanInput = document.getElementById('selectedPlan');
+    const planLabel = document.getElementById('planLabel');
+    const formMsg = document.getElementById('formMsg');
+    const waitlistForm = document.getElementById('waitlist-form');
+    const submitBtn = document.getElementById('submitBtn');
+
+    // Initialize: mark default plan
+    function setPlan(plan) {
+      selectedPlanInput.value = plan;
+      planLabel.textContent = plan;
+      planCards.forEach(card=>{
+        if(card.dataset.plan === plan){
+          card.classList.add('selected');
+          card.setAttribute('aria-pressed','true');
+        } else {
+          card.classList.remove('selected');
+          card.setAttribute('aria-pressed','false');
+        }
+      });
+    }
+    setPlan(selectedPlanInput.value || 'Basic');
+
+    // Card click and keyboard (enter/space)
+    planCards.forEach(card=>{
+      card.addEventListener('click', ()=>{
+        setPlan(card.dataset.plan);
+        document.getElementById('name').focus();
+      });
+      card.addEventListener('keydown', (e)=>{
+        if(e.key === 'Enter' || e.key === ' '){
+          e.preventDefault();
+          setPlan(card.dataset.plan);
+          document.getElementById('name').focus();
+        }
+      });
+    });
+
+    planLinks.forEach(link=>{
+      link.addEventListener('click', (e)=>{
+        e.preventDefault();
+        const plan = link.dataset.plan;
+        setPlan(plan);
+        document.getElementById('name').focus();
+      });
+    });
+
+    // Form submit handler
+    function handleWaitlistSubmit(e){
+      e.preventDefault();
+      formMsg.style.display = 'block';
+      formMsg.textContent = 'Submitting...';
+      submitBtn.disabled = true;
+
+      const data = {
+        name: (document.getElementById('name').value || '').trim(),
+        email: (document.getElementById('email').value || '').trim(),
+        mobile: (document.getElementById('mobile').value || '').trim(),
+        zip: (document.getElementById('zip').value || '').trim(),
+        plan: (selectedPlanInput.value || '').trim(),
+        notes: (document.getElementById('notes').value || '').trim(),
+        page: location.href,
+        timestamp: new Date().toISOString()
+      };
+
+      // Basic validation
+      if(!data.name || !data.email || !data.mobile){
+        formMsg.textContent = 'Please enter your name, email and mobile phone.';
+        submitBtn.disabled = false;
+        return;
+      }
+
+      if(!ENDPOINT || ENDPOINT.indexOf('script.google.com') === -1){
+        formMsg.innerHTML = 'Submission URL missing or invalid. Update the <code>ENDPOINT</code> constant in the script.';
+        submitBtn.disabled = false;
+        return;
+      }
+
+      fetch(ENDPOINT, {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(async res => {
+        let json;
+        try{ json = await res.json(); }catch(err){ json = null; }
+        if(res.ok && json && (json.success === true || json.ok === true)){
+          formMsg.textContent = 'Thanks — you are on the waitlist!';
+          waitlistForm.reset();
+          setPlan('Basic');
+        } else {
+          // Accept 200 OK as success if script doesn't return strict success JSON
+          if(res.status === 200){
+            formMsg.textContent = 'Thanks — you are on the waitlist!';
+            waitlistForm.reset();
+            setPlan('Basic');
+          } else {
+            formMsg.textContent = 'Submission failed. Status: ' + res.status;
+          }
+        }
+      })
+      .catch(err=>{
+        console.error('Submit error', err);
+        formMsg.textContent = 'Network error. Please try again.';
+      })
+      .finally(()=>{
+        submitBtn.disabled = false;
+      });
+
+      return false;
+    }
+
+    // Optional: keyboard shortcut to focus form (press "j")
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'j' && document.activeElement.tagName.toLowerCase() === 'body'){
+        document.getElementById('name').focus();
+      }
+    });
+  </script>
+</body>
+</html>
