@@ -232,6 +232,119 @@
         </form>
     </section>
 </div>
+<!-- Waitlist form (replace or insert into your page) -->
+<section id="signup" class="form-section">
+  <h2>Join the MVP Pilot</h2>
+  <form id="waitlist-form">
+    <div class="form-group">
+      <label for="name">Full Name</label>
+      <input type="text" id="name" name="name" required placeholder="John Doe">
+    </div>
+    <div class="form-group">
+      <label for="email">Email Address</label>
+      <input type="email" id="email" name="email" required placeholder="john@example.com">
+    </div>
+    <div class="form-group">
+      <label for="mobile">Mobile Number</label>
+      <input type="tel" id="mobile" name="mobile" required placeholder="+1 555-555-5555">
+    </div>
+    <div class="form-group">
+      <label for="zip">ZIP Code</label>
+      <input type="text" id="zip" name="zip" required placeholder="12345">
+    </div>
+    <div class="form-group">
+      <label for="plan">Interested Plan</label>
+      <select id="plan" name="plan">
+        <option value="basic">Basic ($20/mo)</option>
+        <option value="unlimited">Unlimited ($50/mo)</option>
+        <option value="pay-as-you-go">Pay-per-return ($7)</option>
+      </select>
+    </div>
+    <button type="submit" class="btn">Join Waitlist</button>
+    <p id="form-msg" style="margin-top:.75rem;color:#333;display:none;"></p>
+  </form>
+</section>
+
+<script>
+(function(){
+  const FORM_URL = "https://script.google.com/macros/s/AKfycbztCY64Hyn52XCA7yNh-HFoF7C_TPQiqxN5JclKJx9b47v32K2QraAaahUwN3c0Xz8j/exec"; // <<-- replace with your Apps Script Web App URL
+
+  const form = document.getElementById('waitlist-form');
+  const msg = document.getElementById('form-msg');
+
+  function showMessage(text, isError) {
+    msg.style.display = 'block';
+    msg.style.color = isError ? '#b00020' : '#0a7b14';
+    msg.textContent = text;
+  }
+
+  function basicNormalizeMobile(v){
+    return v.replace(/[^\d+]/g, '');
+  }
+
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    msg.style.display = 'none';
+
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const mobileRaw = document.getElementById('mobile').value.trim();
+    const mobile = basicNormalizeMobile(mobileRaw);
+    const zip = document.getElementById('zip').value.trim();
+    const plan = document.getElementById('plan').value;
+
+    if (!name || !email || !mobile || !zip) {
+      showMessage('Please complete all required fields.', true);
+      return;
+    }
+
+    const digits = mobile.replace(/[^\d]/g, '');
+    if (digits.length < 7) {
+      showMessage('Please enter a valid mobile number.', true);
+      return;
+    }
+
+    const payload = {
+      name,
+      email,
+      mobile,
+      zip,
+      plan,
+      page: location.href,
+      timestamp: new Date().toISOString()
+    };
+
+    try {
+      showMessage('Sending...', false);
+
+      const res = await fetch(FORM_URL, {
+        method: 'POST',
+        mode: 'cors',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const txt = await res.text().catch(()=>res.statusText);
+        throw new Error('Server error: ' + res.status + ' ' + txt);
+      }
+
+      const json = await res.json().catch(()=>({}));
+      if (json && json.success === false) {
+        throw new Error(json.error || 'Server rejected submission');
+      }
+
+      showMessage('Thanks — you are on the waitlist. We will contact you soon.', false);
+      form.reset();
+    } catch (err) {
+      console.error('Submit error', err);
+      showMessage('Sorry, we could not submit your request. Please try again later.', true);
+    }
+  });
+})();
+</script>
 
 <footer class="footer">
     &copy; 2026 ReturnReady Logistics. All rights reserved.
