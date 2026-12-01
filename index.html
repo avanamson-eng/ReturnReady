@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ReturnReady | Amazon Returns Pickup Subscription</title>
+    <style>
+        :root {
+            --primary: #232f3e;
+            --accent: #febd69;
+            --text: #111;
+            --light-bg: #f3f3f3;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+            color: var(--text);
+            background-color: var(--white);
+        }
+
+        header {
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1.25rem;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 2rem 0;
+        }
+
+        h1 {
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+
+        .lead {
+            font-size: 1.1rem;
+            color: #555;
+            margin-bottom: 2rem;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 1.5rem;
+            background: var(--white);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 1.25rem;
+        }
+
+        .price {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .price span {
+            font-size: 1rem;
+            font-weight: normal;
+            color: #666;
+        }
+
+        ul {
+            padding-left: 1.2rem;
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--accent);
+            color: var(--primary);
+            text-decoration: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 4px;
+            font-weight: bold;
+            text-align: center;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1rem;
+            min-height: 44px;
+        }
+
+        .btn:active {
+            filter: brightness(0.9);
+        }
+
+        .form-section {
+            background-color: var(--light-bg);
+            padding: 2rem 1.25rem;
+            border-radius: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.3rem;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+            min-height: 44px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            font-size: 0.9rem;
+            color: #777;
+            border-top: 1px solid #eee;
+        }
+
+        @media (min-width: 768px) {
+            .hero { padding: 4rem 0; }
+        }
+
+        /* Overflow prevention */
+        table { width: 100%; }
+        .table-wrapper { overflow-x: auto; }
+        p, h1, h2, h3 { overflow-wrap: anywhere; }
+    </style>
+</head>
+<body>
+
+<header>
+    <strong>ReturnReady</strong>
+</header>
+
+<div class="container">
+    <section class="hero">
+        <h1>Stop driving to the UPS store.</h1>
+        <p class="lead">We pick up your Amazon returns from your doorstep. No printing, no boxing, no hassle.</p>
+    </section>
+
+    <div class="card-grid">
+        <div class="card">
+            <h2>Basic Plan</h2>
+            <div class="price">$20<span>/mo</span></div>
+            <ul>
+                <li>2 scheduled pickups per month</li>
+                <li>We print the labels for you</li>
+                <li>Next-day doorstep collection</li>
+            </ul>
+            <a href="#signup" class="btn">Get Started</a>
+        </div>
+
+        <div class="card" style="border-color: var(--accent); border-width: 2px;">
+            <div style="background: var(--accent); color: var(--primary); font-size: 0.8rem; font-weight: bold; padding: 2px 8px; border-radius: 4px; align-self: flex-start; margin-bottom: 0.5rem;">MOST POPULAR</div>
+            <h2>Unlimited</h2>
+            <div class="price">$50<span>/mo</span></div>
+            <ul>
+                <li>Unlimited return pickups</li>
+                <li>We provide boxes & tape</li>
+                <li>Same-day priority service</li>
+                <li>Real-time tracking proof</li>
+            </ul>
+            <a href="#signup" class="btn">Sign Up Now</a>
+        </div>
+    </div>
+
+    <section id="signup" class="form-section">
+        <h2>Join the MVP Pilot</h2>
+        <p>Currently launching in select ZIP codes. Check availability and reserve your spot.</p>
+        <form onsubmit="alert('Thanks for your interest! We will contact you soon.'); return false;">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" required placeholder="John Doe">
+            </div>
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" required placeholder="john@example.com">
+            </div>
+            <div class="form-group">
+                <label for="zip">ZIP Code</label>
+                <input type="text" id="zip" required placeholder="12345">
+            </div>
+            <div class="form-group">
+                <label for="plan">Interested Plan</label>
+                <select id="plan">
+                    <option value="basic">Basic ($20/mo)</option>
+                    <option value="unlimited">Unlimited ($50/mo)</option>
+                    <option value="pay-as-you-go">Pay-per-return ($7)</option>
+                </select>
+            </div>
+            <button type="submit" class="btn">Join Waitlist</button>
+        </form>
+    </section>
+</div>
+
+<footer class="footer">
+    &copy; 2026 ReturnReady Logistics. All rights reserved.
+</footer>
+
+</body>
+</html>
