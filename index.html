@@ -74,7 +74,7 @@
 
     <main>
       <h1>Stop driving to the UPS Store</h1>
-      <p class="lead">We pick up your Amazon returns from your doorstep. No printing, no boxing, no hassle. Have a different return, no problem. We can drop off or pick up at FedEx, USPS, Whole Foods, UPS or local retailers. Currently launching in Select Zip Codes. Check availability and reserve your spot</p>
+      <p class="lead">We pick up your Amazon returns from your doorstep. No printing, no boxing, no hassle. Currently launching in select ZIP codes. Check availability and reserve your spot.</p>
 
       <section id="signup" class="signup-section" aria-labelledby="signup-title">
         <h2 id="signup-title" style="margin-top:0">Join the ReturnReady pilot</h2>
@@ -146,7 +146,6 @@
 
             <div class="form-actions">
               <button type="submit" class="btn primary" id="submitBtn">Join Waitlist</button>
-             
             </div>
 
             <div id="formMsg" class="form-msg" aria-live="polite" style="display:none"></div>
@@ -161,10 +160,10 @@
   </div>
 
   <script>
-    // Apps Script web app URL (from user)
+    // Your Apps Script web app URL (embedded as requested)
     const ENDPOINT = 'https://script.google.com/macros/s/AKfycbwTG2IQswOR-t6ok0lYGJhLJPhyiZ_0k350n7r-434B3yTA8sDHJ_1pgV_xnRq2QZXg/exec';
 
-    // Helper: select elements
+    // Element refs
     const planCards = document.querySelectorAll('.pricing-card');
     const planLinks = document.querySelectorAll('.plan-link');
     const selectedPlanInput = document.getElementById('selectedPlan');
@@ -173,7 +172,7 @@
     const waitlistForm = document.getElementById('waitlist-form');
     const submitBtn = document.getElementById('submitBtn');
 
-    // Initialize: mark default plan
+    // Initialize selected plan
     function setPlan(plan) {
       selectedPlanInput.value = plan;
       planLabel.textContent = plan;
@@ -189,31 +188,16 @@
     }
     setPlan(selectedPlanInput.value || 'Basic');
 
-    // Card click and keyboard (enter/space)
+    // Plan card click and keyboard support
     planCards.forEach(card=>{
-      card.addEventListener('click', ()=>{
-        setPlan(card.dataset.plan);
-        document.getElementById('name').focus();
-      });
-      card.addEventListener('keydown', (e)=>{
-        if(e.key === 'Enter' || e.key === ' '){
-          e.preventDefault();
-          setPlan(card.dataset.plan);
-          document.getElementById('name').focus();
-        }
-      });
+      card.addEventListener('click', ()=>{ setPlan(card.dataset.plan); document.getElementById('name').focus(); });
+      card.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); setPlan(card.dataset.plan); document.getElementById('name').focus(); } });
     });
-
     planLinks.forEach(link=>{
-      link.addEventListener('click', (e)=>{
-        e.preventDefault();
-        const plan = link.dataset.plan;
-        setPlan(plan);
-        document.getElementById('name').focus();
-      });
+      link.addEventListener('click', (e)=>{ e.preventDefault(); setPlan(link.dataset.plan); document.getElementById('name').focus(); });
     });
 
-    // Form submit handler
+    // Form submit handler (urlencoded to avoid CORS preflight)
     function handleWaitlistSubmit(e){
       e.preventDefault();
       formMsg.style.display = 'block';
@@ -244,27 +228,31 @@
         return;
       }
 
+      // Build urlencoded body
+      const urlEncoded = Object.keys(data)
+        .map(k => encodeURIComponent(k) + '=' + encodeURIComponent(data[k] ?? ''))
+        .join('&');
+
       fetch(ENDPOINT, {
-        method:'POST',
-        headers:{ 'Content-Type':'application/json' },
-        body: JSON.stringify(data)
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: urlEncoded,
+        redirect: 'follow'
       })
       .then(async res => {
-        let json;
-        try{ json = await res.json(); }catch(err){ json = null; }
-        if(res.ok && json && (json.success === true || json.ok === true)){
+        let json = null;
+        try { json = await res.json(); } catch (err) { json = null; }
+        if (res.ok && (json && (json.success === true || json.ok === true))) {
+          formMsg.textContent = 'Thanks — you are on the waitlist!';
+          waitlistForm.reset();
+          setPlan('Basic');
+        } else if (res.status === 200) {
+          // Some Apps Script deployments return 200 without JSON body
           formMsg.textContent = 'Thanks — you are on the waitlist!';
           waitlistForm.reset();
           setPlan('Basic');
         } else {
-          // Accept 200 OK as success if script doesn't return strict success JSON
-          if(res.status === 200){
-            formMsg.textContent = 'Thanks — you are on the waitlist!';
-            waitlistForm.reset();
-            setPlan('Basic');
-          } else {
-            formMsg.textContent = 'Submission failed. Status: ' + res.status;
-          }
+          formMsg.textContent = 'Submission failed. Status: ' + res.status;
         }
       })
       .catch(err=>{
