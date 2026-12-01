@@ -62,7 +62,7 @@
       .form-card{order:1}
     }
 
-    footer{margin-top:20px;color:var(--muted);font-size:0.9rem}
+    footer{margin-top:20px;color:var(--muted);font-size:0.9rem;text-align:center}
     a { color: inherit }
   </style>
 </head>
@@ -70,7 +70,6 @@
   <div class="site">
     <header>
       <div class="logo">ReturnReady</div>
-      <div style="margin-left:auto;color:var(--muted)">Pilot waitlist</div>
     </header>
 
     <main>
@@ -132,8 +131,8 @@
 
             <div class="form-row compact" style="align-items:flex-end">
               <div style="flex:1">
-                <label for="zip">ZIP (optional)</label>
-                <input id="zip" name="zip" type="text" placeholder="94107" />
+                <label for="zip">ZIP</label>
+                <input id="zip" name="zip" type="text" required placeholder="94107" />
               </div>
             </div>
 
@@ -156,7 +155,7 @@
       </section>
 
       <footer>
-        <p style="margin:6px 0">Questions? Reply to this page or contact pilot@returnready.example (replace with your contact).</p>
+        © 2026 ReturnReady Logistics. All rights reserved.
       </footer>
     </main>
   </div>
@@ -233,8 +232,8 @@
       };
 
       // Basic validation
-      if(!data.name || !data.email || !data.mobile){
-        formMsg.textContent = 'Please enter your name, email and mobile phone.';
+      if(!data.name || !data.email || !data.mobile || !data.zip){
+        formMsg.textContent = 'Please enter your name, email, mobile phone, and ZIP.';
         submitBtn.disabled = false;
         return;
       }
