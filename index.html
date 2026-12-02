@@ -65,40 +65,40 @@
 
       <form id="waitlistForm" novalidate>
         <!-- Names match your sheet headers exactly -->
-        <input type="hidden" name="Page" id="inputPage" value="landing" />
+        <input type="hidden" name="page" id="inputPage" value="landing" />
 
         <label>
           Name
-          <input type="text" name="Name" id="inputName" autocomplete="name" required />
+          <input type="text" name="name" id="inputName" autocomplete="name" required />
         </label>
 
         <label>
           Email
-          <input type="email" name="Email" id="inputEmail" autocomplete="email" required />
+          <input type="email" name="email" id="inputEmail" autocomplete="email" required />
         </label>
 
         <div class="row">
           <div class="col">
             <label>
               Mobile
-              <input type="text" name="Mobile" id="inputMobile" autocomplete="tel" />
+              <input type="text" name="mobile" id="inputMobile" autocomplete="tel" />
             </label>
           </div>
           <div class="col" style="max-width:120px">
             <label>
               ZIP
-              <input type="text" name="ZIP" id="inputZIP" inputmode="numeric" />
+              <input type="text" name="zip" id="inputZIP" inputmode="numeric" />
             </label>
           </div>
         </div>
 
         <label>
           Notes
-          <textarea name="Notes" id="inputNotes" placeholder="Any notes or requirements"></textarea>
+          <textarea name="notes" id="inputNotes" placeholder="Any notes or requirements"></textarea>
         </label>
 
         <!-- This hidden field mirrors the selected plan into the sheet header "Plan" -->
-        <input type="hidden" name="Plan" id="inputPlan" value="One-time" />
+        <input type="hidden" name="plan" id="inputPlan" value="One-time" />
 
         <div style="display:flex;align-items:center;gap:10px;margin-top:6px">
           <button id="submitBtn" type="submit">Join Waitlist</button>
