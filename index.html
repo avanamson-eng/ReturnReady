@@ -354,4 +354,16 @@
         try {
           const res = await fetch(ENDPOINT, { method: 'OPTIONS' });
           console.log('OPTIONS status', res.status, res.headers);
-        } catch
+        } catch (err) { console.error('Health check failed', err); }
+      };
+
+      // Helpful automatic console hint
+      debugLog('ReturnReady waitlist script attached. ENDPOINT:', ENDPOINT);
+      if (ENDPOINT === 'REPLACE_WITH_YOUR_EXEC_URL') {
+        statusMsg.textContent = 'Config: update ENDPOINT in the script before submitting.';
+        statusMsg.style.color = '#b45309';
+      }
+    })();
+  </script>
+</body>
+</html>
