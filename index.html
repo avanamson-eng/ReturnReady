@@ -64,7 +64,7 @@
       <h2 id="form-title" style="font-size:16px;margin:0 0 10px">Sign Up</h2>
 
       <form id="waitlistForm" novalidate>
-        <!-- Names match your sheet headers exactly -->
+        <!-- Names match your sheet headers exactly (lowercase) -->
         <input type="hidden" name="page" id="inputPage" value="landing" />
 
         <label>
@@ -97,7 +97,7 @@
           <textarea name="notes" id="inputNotes" placeholder="Any notes or requirements"></textarea>
         </label>
 
-        <!-- This hidden field mirrors the selected plan into the sheet header "Plan" -->
+        <!-- This hidden field mirrors the selected plan into the sheet header "Plan" (lowercase) -->
         <input type="hidden" name="plan" id="inputPlan" value="One-time" />
 
         <div style="display:flex;align-items:center;gap:10px;margin-top:6px">
@@ -156,8 +156,8 @@
         statusMsg.style.color = '#0f172a';
 
         // Basic client-side validation
-        const name = form.querySelector('[name="Name"]').value.trim();
-        const email = form.querySelector('[name="Email"]').value.trim();
+        const name = (form.querySelector('[name="name"]')?.value || '').trim();
+        const email = (form.querySelector('[name="email"]')?.value || '').trim();
         if(!name || !email) {
           statusMsg.textContent = 'Please provide name and email.';
           statusMsg.style.color = '#b91c1c';
@@ -168,11 +168,16 @@
 
         // Collect form data and send as application/x-www-form-urlencoded
         const fd = new FormData(form);
-        // Ensure hidden Plan updated (defensive)
-        fd.set('Plan', inputPlan.value || 'One-time');
+        // Ensure hidden Plan updated (defensive) and lowercase keys
+        fd.set('plan', inputPlan.value || 'One-time');
+        fd.set('page', document.getElementById('inputPage').value || 'landing');
 
         const urlEncoded = new URLSearchParams();
-        for(const pair of fd.entries()) urlEncoded.append(pair[0], pair[1]);
+        for(const pair of fd.entries()) {
+          // Convert key names to lowercase to be safe
+          const key = String(pair[0]).toLowerCase();
+          urlEncoded.append(key, pair[1]);
+        }
 
         // Timeout using AbortController
         const controller = new AbortController();
@@ -186,12 +191,11 @@
             },
             body: urlEncoded.toString(),
             signal: controller.signal,
-            mode: 'cors', // leave as default; server must set CORS headers
+            mode: 'cors',
             credentials: 'omit'
           });
           clearTimeout(timeout);
 
-          // If CORS blocks reading the response, this will throw a TypeError and jump to catch.
           if(!res.ok) {
             console.error('Server returned non-OK status', res.status);
             statusMsg.textContent = 'Server error. Please try again later.';
@@ -218,39 +222,9 @@
 
         } catch (err) {
           console.error('Submit error', err);
-          // Common: TypeError when browser blocks response due to CORS — user sees "Network error"
           if (err.name === 'AbortError') {
             statusMsg.textContent = 'Request timed out — please try again.';
           } else {
             statusMsg.textContent = 'Network error — please try again.';
           }
-          statusMsg.style.color = '#b91c1c';
-        } finally {
-          clearTimeout(timeout);
-          submitBtn.disabled = false;
-          inFlight = false;
-        }
-      }
-
-      // Expose a small debug helper (call in console)
-      window._waitlistDebug = {
-        endpoint: ENDPOINT,
-        testFetch: async function(){
-          try {
-            const res = await fetch(ENDPOINT, { method: 'GET', mode: 'cors' });
-            console.log('GET status', res.status, res.statusText);
-            console.log('Headers:', [...res.headers.entries()]);
-            const txt = await res.text();
-            console.log('Body:', txt);
-          } catch(err){
-            console.error('GET test failed', err);
-          }
-        }
-      };
-
-      // Initialize plan hidden input to the selected UI option
-      inputPlan.value = document.querySelector('.plan.selected')?.dataset?.plan || 'One-time';
-    })();
-  </script>
-</body>
-</html>
+ 
