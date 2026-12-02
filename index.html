@@ -3,366 +3,421 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>ReturnReady — Waitlist</title>
+  <title>ReturnReady — Join the Waitlist</title>
   <style>
-    /* Minimal responsive layout and styling */
     :root{
-      --bg:#f8fafc; --card:#fff; --muted:#6b7280; --accent:#0ea5a4; --danger:#ef4444;
-      --shadow: 0 6px 18px rgba(2,6,23,0.06);
+      --bg:#0f1724;
+      --card:#0b1220;
+      --muted:#9aa7bf;
+      --accent:#64e1b3;
+      --glass: rgba(255,255,255,0.03);
+      --glass-2: rgba(255,255,255,0.02);
+      --white:#e6eef8;
+      --danger:#ff6b6b;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
     }
-    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;}
-    body{background:linear-gradient(180deg,#f8fafc 0%, #f1f5f9 100%);color:#0f172a;display:flex;align-items:center;justify-content:center;padding:28px;}
-    .container{width:100%;max-width:960px;}
-    header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-    .logo{width:48px;height:48px;background:linear-gradient(135deg,#06b6d4,#06b6d4);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
-    h1{font-size:20px;margin:0}
-    .grid{display:grid;grid-template-columns:1fr 380px;gap:20px}
-    @media(max-width:880px){ .grid{grid-template-columns:1fr; } }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: linear-gradient(180deg,#071028 0%, #071528 60%, #05101a 100%);
+      color:var(--white);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:32px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      gap:28px;
+      font-size:15px;
+    }
 
-    .card{background:var(--card);border-radius:12px;padding:18px;box-shadow:var(--shadow)}
-    .plans{display:flex;gap:10px;flex-wrap:wrap}
-    .plan{flex:1;padding:14px;border-radius:8px;border:1px solid rgba(15,23,42,0.06);cursor:pointer;user-select:none}
-    .plan .price{font-weight:700;font-size:18px}
-    .plan.selected{border-color:rgba(6,182,212,0.18);box-shadow:0 6px 18px rgba(6,182,212,0.06)}
-    .muted{color:var(--muted);font-size:13px}
-    form{display:flex;flex-direction:column;gap:10px}
-    label{font-size:13px;color:var(--muted);display:block}
-    input[type="text"], input[type="email"], input[type="tel"], textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(2,6,23,0.06);font-size:14px}
-    .row{display:flex;gap:8px}
-    .row > *{flex:1}
-    button{background:var(--accent);color:#fff;padding:10px 14px;border-radius:8px;border:0;cursor:pointer;font-weight:600}
-    button:disabled{opacity:0.6;cursor:not-allowed}
-    .status{font-size:14px;margin-top:6px}
-    .small{font-size:12px;color:var(--muted)}
-    footer{margin-top:12px;font-size:12px;color:var(--muted)}
-    .debug{margin-top:8px;font-family:monospace;font-size:12px;color:#0f172a;background:#eef2f7;padding:8px;border-radius:6px}
+    .wrap{
+      width:100%;
+      max-width:1100px;
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:28px;
+      align-items:start;
+    }
+
+    /* Left column content */
+    .left{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:12px;
+      padding:28px;
+      box-shadow: 0 6px 30px rgba(2,6,23,0.6);
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+    header h1{
+      margin:0 0 8px 0;
+      font-size:28px;
+      letter-spacing:-0.02em;
+    }
+    header p.lead{
+      margin:0 0 18px 0;
+      color:var(--muted);
+      line-height:1.45;
+    }
+
+    .plans{
+      display:grid;
+      grid-template-columns: repeat(3,1fr);
+      gap:12px;
+      margin-top:16px;
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.012), transparent);
+      border-radius:10px;
+      padding:14px;
+      border:1px solid rgba(255,255,255,0.03);
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      min-height:110px;
+      transition: transform .15s ease, box-shadow .15s ease;
+      cursor:pointer;
+    }
+    .card:hover{ transform: translateY(-4px); box-shadow: 0 10px 30px rgba(2,6,23,0.55) }
+    .card .title{ font-weight:600; font-size:14px }
+    .card .price{ font-weight:700; font-size:20px; color:var(--accent) }
+    .card .desc{ color:var(--muted); font-size:13px }
+
+    .card.selected{
+      outline: 2px solid rgba(100,225,179,0.12);
+      box-shadow: 0 8px 30px rgba(100,225,179,0.06);
+      border:1px solid rgba(100,225,179,0.14);
+      transform: translateY(-6px);
+    }
+
+    /* Right column form */
+    .right{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:12px;
+      padding:20px;
+      border: 1px solid rgba(255,255,255,0.03);
+      box-shadow: 0 6px 26px rgba(2,6,23,0.55);
+    }
+
+    form{ display:flex; flex-direction:column; gap:12px; width:100% }
+    label{ font-size:13px; color:var(--muted); display:block; margin-bottom:6px }
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    textarea{
+      width:100%;
+      padding:10px 12px;
+      border-radius:8px;
+      border:1px solid rgba(255,255,255,0.04);
+      background:var(--glass);
+      color:var(--white);
+      outline:none;
+      font-size:14px;
+    }
+    textarea{ min-height:88px; resize:vertical }
+
+    .row{ display:flex; gap:10px }
+    .row .col{ flex:1 }
+
+    .submit{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      margin-top:6px;
+    }
+    .btn{
+      background:linear-gradient(180deg, #66f4c3, #4fcf9a);
+      color:#03221a;
+      border:none;
+      padding:10px 14px;
+      font-weight:700;
+      border-radius:10px;
+      cursor:pointer;
+      box-shadow: 0 6px 20px rgba(64,192,150,0.12);
+      transition: transform .12s ease, opacity .12s ease;
+    }
+    .btn:active{ transform: translateY(1px) }
+    .btn[disabled]{ opacity:0.5; cursor:not-allowed }
+
+    .muted-small{ color:var(--muted); font-size:13px }
+    .status{
+      font-size:13px;
+      padding:10px;
+      border-radius:8px;
+    }
+    .status.success{ background: rgba(76,217,155,0.08); color:var(--accent); border:1px solid rgba(100,225,179,0.06) }
+    .status.error{ background: rgba(255,107,107,0.06); color:var(--danger); border:1px solid rgba(255,107,107,0.06) }
+
+    @media (max-width:980px){
+      .wrap{ grid-template-columns: 1fr; padding:0 6px }
+      body{ padding:18px }
+      .plans{ grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="logo">RR</div>
-      <div>
-        <h1>ReturnReady — Join the waitlist</h1>
-        <div class="muted">Simple returns for DTC brands</div>
-      </div>
-    </header>
+  <div class="wrap" role="main">
+    <div class="left" aria-labelledby="hero-title">
+      <header>
+        <h1 id="hero-title">ReturnReady — Simplify returns & increase conversions</h1>
+        <p class="lead">Join our early access waitlist — we'll email you as soon as ReturnReady is ready for onboarding. Choose the plan you're interested in and leave a few details so we can prioritise invites.</p>
+      </header>
 
-    <div class="grid">
-      <section class="card">
-        <h2 style="margin:0 0 10px 0">Plans</h2>
-        <div class="plans" role="list" aria-label="plans">
-          <div class="plan selected" tabindex="0" role="button" data-plan="One-time">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <div><div class="muted">One-time</div><div class="price">$7</div></div>
-              <div class="muted">Single use</div>
-            </div>
-          </div>
-          <div class="plan" tabindex="0" role="button" data-plan="Basic">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <div><div class="muted">Basic</div><div class="price">$20/mo</div></div>
-              <div class="muted">Up to 500 returns</div>
-            </div>
-          </div>
-          <div class="plan" tabindex="0" role="button" data-plan="Unlimited">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <div><div class="muted">Unlimited</div><div class="price">$50/mo</div></div>
-              <div class="muted">Unlimited returns</div>
-            </div>
-          </div>
+      <section aria-label="Plans" style="margin-top:12px">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px">
+          <strong style="font-size:13px; color:var(--muted)"></strong>
+          <span class="muted-small"></span>
         </div>
 
-        <hr style="margin:14px 0;border:none;border-top:1px solid #eef2f7" />
+        <div class="plans" role="list">
+          <div class="card" role="listitem" data-plan="one-time" tabindex="0">
+            <div class="title">One-time</div>
+            <div class="price">$7</div>
+            <div class="desc">Single use return labels — pay per return.</div>
+          </div>
 
-        <p class="small">Pick a plan and sign up for priority access. We only store the fields you provide.</p>
+          <div class="card selected" role="listitem" data-plan="basic" tabindex="0">
+            <div class="title">Basic</div>
+            <div class="price">$20 / month</div>
+            <div class="desc">Standard coverage for small businesses.</div>
+          </div>
+
+          <div class="card" role="listitem" data-plan="unlimited" tabindex="0">
+            <div class="title">Unlimited</div>
+            <div class="price">$50 / month</div>
+            <div class="desc">Unlimited returns and priority support.</div>
+          </div>
+        </div>
       </section>
-
-      <aside class="card">
-        <h3 style="margin:0 0 10px 0">Waitlist signup</h3>
-
-        <!-- Form -->
-        <form id="waitlistForm" autocomplete="on" novalidate>
-          <!-- Hidden endpoint: update ENDPOINT constant in the script if necessary -->
-          <input type="hidden" id="inputPage" name="page" value="landing" />
-          <!-- The form fields names are lowercase to match Apps Script expectations -->
-          <label for="inputName">Full name</label>
-          <input id="inputName" name="name" type="text" placeholder="Jane Example" required />
-
-          <label for="inputEmail">Email</label>
-          <input id="inputEmail" name="email" type="email" placeholder="you@example.com" required />
-
-          <label for="inputMobile">Mobile</label>
-          <input id="inputMobile" name="mobile" type="tel" placeholder="+1 555 555 5555" />
-
-          <div class="row">
-            <div>
-              <label for="inputZip">ZIP</label>
-              <input id="inputZip" name="zip" type="text" placeholder="12345" />
-            </div>
-            <div>
-              <label for="inputPlan">Plan</label>
-              <!-- inputPlan mirrors the selected plan card -->
-              <input id="inputPlan" name="plan" type="text" value="One-time" readonly />
-            </div>
-          </div>
-
-          <label for="inputNotes">Notes (optional)</label>
-          <textarea id="inputNotes" name="notes" rows="3" placeholder="Tell us about your store or returns flow..."></textarea>
-
-          <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
-            <button id="submitBtn" type="submit">Join waitlist</button>
-            <div id="statusMsg" class="status" aria-live="polite"></div>
-          </div>
-
-          <p class="small" style="margin-top:10px">We won't spam — unsubscribe anytime.</p>
-        </form>
-
-        <div class="debug" id="debugBox" aria-hidden="false" style="display:none">
-          Debug console: <pre id="debugPre" style="white-space:pre-wrap;margin:6px 0 0 0"></pre>
-        </div>
-      </aside>
     </div>
 
-    <footer class="small">By joining the waitlist you agree to our privacy policy.</footer>
+    <aside class="right" aria-labelledby="waitlist-title">
+      <h2 id="waitlist-title" style="margin:0 0 8px 0">Join the Waitlist</h2>
+      <p class="muted-small" style="margin:0 0 12px 0">Enter your details and we'll reach out when we open invites.</p>
+
+      <form id="waitlist-form" autocomplete="on" novalidate>
+        <!-- Keep names lowercase to match backend expectations -->
+        <input type="hidden" name="page" value="landing-returnready" />
+
+        <div>
+          <label for="name">Full name</label>
+          <input id="name" name="name" type="text" placeholder="Jane Doe" required />
+        </div>
+
+        <div>
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" placeholder="jane@example.com" required />
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label for="mobile">Mobile (optional)</label>
+            <input id="mobile" name="mobile" type="tel" placeholder="+1 555 555 5555" />
+          </div>
+          <div style="width:110px">
+            <label for="zip">ZIP</label>
+            <input id="zip" name="zip" type="text" placeholder="10001" />
+          </div>
+        </div>
+
+        <div>
+          <label for="notes">Notes (how you'll use ReturnReady)</label>
+          <textarea id="notes" name="notes" placeholder="Tell us a bit about your returns workflow (optional)"></textarea>
+        </div>
+
+        <!-- Hidden field synced with plan cards -->
+        <input type="hidden" name="plan" id="plan-field" value="basic" />
+
+        <div class="submit" style="justify-content:space-between; align-items:center">
+          <div style="flex:1">
+            <div id="status" class="status" style="display:none"></div>
+            <div id="hint" class="muted-small" style="margin-top:8px">We won't share your info. By joining, you agree to receive update emails about ReturnReady.</div>
+          </div>
+
+          <div>
+            <button id="submit-btn" class="btn" type="submit">Join Waitlist</button>
+          </div>
+        </div>
+      </form>
+    </aside>
   </div>
 
   <script>
-    (function () {
-      // CONFIGURE: put your published /exec Apps Script URL here
-      // Example: const ENDPOINT = 'https://script.google.com/macros/s/AKfycbx.../exec';
-      const ENDPOINT = 'https://script.google.com/macros/s/AKfycbwyHTIwspT6oDDXV4PKsHHmG5QyRSjxN6uWO7HoTC_VrUPMZeHk4RrPrDVvuRF2oecr/exec';
-      const ENABLE_DEBUG_UI = false; // set true to show debug box
+    (function(){
+      // ========== CONFIG ==========
+      // Replace with your Apps Script /exec URL if different
+      const ENDPOINT = "https://script.google.com/macros/s/YOUR_DEPLOYED_EXEC_URL/exec";
 
-      // Initialization guards to avoid multiple attaches
-      if (window.__rrWaitlistAttached) {
-        console.warn('Waitlist handler already attached. Aborting duplicate attach.');
+      // Timeout for fetch (ms)
+      const FETCH_TIMEOUT = 15000;
+
+      // Prevent attaching multiple handlers if this file is loaded twice.
+      if (window.__returnready_waitlist_attached) return;
+      window.__returnready_waitlist_attached = true;
+
+      // ========== DOM refs with defensive checks ==========
+      const form = document.getElementById('waitlist-form');
+      const submitBtn = document.getElementById('submit-btn');
+      const statusEl = document.getElementById('status');
+      const planField = document.getElementById('plan-field');
+      const planCards = Array.from(document.querySelectorAll('.card'));
+
+      if (!form || !submitBtn || !statusEl || !planField) {
+        console.error('ReturnReady: required DOM elements missing.');
         return;
-      }
-      window.__rrWaitlistAttached = true;
-
-      // Basic DOM references and safe access
-      const form = document.getElementById('waitlistForm');
-      const submitBtn = document.getElementById('submitBtn');
-      const statusMsg = document.getElementById('statusMsg');
-      const inputPlan = document.getElementById('inputPlan');
-      const debugBox = document.getElementById('debugBox');
-      const debugPre = document.getElementById('debugPre');
-
-      if (ENABLE_DEBUG_UI) {
-        debugBox.style.display = 'block';
-      }
-
-      function debugLog(...args){
-        if (!ENABLE_DEBUG_UI) return;
-        const s = args.map(a => {
-          try { return (typeof a === 'string') ? a : JSON.stringify(a, null, 2); }
-          catch(e){ return String(a); }
-        }).join(' ');
-        console.log('[RR DEBUG]', ...args);
-        if(debugPre) debugPre.textContent += s + '\n';
       }
 
       // Plan selection logic
-      const planCards = Array.from(document.querySelectorAll('.plan'));
+      function setSelectedPlan(planKey){
+        planField.value = planKey;
+        planCards.forEach(c => {
+          if (c.getAttribute('data-plan') === planKey) c.classList.add('selected');
+          else c.classList.remove('selected');
+        });
+      }
+
+      // initialize selection from default hidden input value
+      const initialPlan = (planField.value && planField.value.trim()) || 'basic';
+      setSelectedPlan(initialPlan);
+
       planCards.forEach(card => {
         card.addEventListener('click', () => {
-          selectPlanCard(card);
+          const p = card.getAttribute('data-plan');
+          if (p) setSelectedPlan(p);
         });
+        // allow keyboard selection
         card.addEventListener('keydown', (ev) => {
           if (ev.key === 'Enter' || ev.key === ' ') {
             ev.preventDefault();
-            selectPlanCard(card);
+            const p = card.getAttribute('data-plan');
+            if (p) setSelectedPlan(p);
           }
         });
       });
 
-      function selectPlanCard(card) {
-        planCards.forEach(c => c.classList.remove('selected'));
-        card.classList.add('selected');
-        const plan = card.dataset.plan || 'One-time';
-        if (inputPlan) inputPlan.value = plan;
-        debugLog('Plan selected:', plan);
-      }
-
-      // Ensure inputPlan matches initial selected card if any
-      (function initSelectedPlan(){
-        const sel = document.querySelector('.plan.selected') || planCards[0];
-        if (sel && inputPlan) inputPlan.value = sel.dataset.plan || inputPlan.value || 'One-time';
-      })();
-
-      // Guard to prevent double submits
+      // submission guard
       let inFlight = false;
 
-      // Utility to lower-case keys: the backend expects lowercase keys
-      function lowercaseParamsFromForm(formEl) {
-        const fd = new FormData(formEl);
-        const params = new URLSearchParams();
-        for (const [k, v] of fd.entries()) {
-          // convert keys to lowercase to match the sheet / Apps Script expectations
-          params.append(String(k).toLowerCase(), String(v));
-        }
-        return params;
+      function showStatus(message, type){
+        statusEl.textContent = message || '';
+        statusEl.className = 'status ' + (type === 'error' ? 'error' : 'success');
+        statusEl.style.display = message ? 'block' : 'none';
       }
 
-      // Defensive submit handler
-      async function handleSubmit(e) {
-        e.preventDefault();
+      function clearStatus(){
+        statusEl.textContent = '';
+        statusEl.style.display = 'none';
+      }
 
-        if (inFlight) {
-          debugLog('Submit blocked — request already in flight');
-          return;
+      async function postData(url, body, timeoutMs){
+        const controller = new AbortController();
+        const id = setTimeout(() => controller.abort(), timeoutMs || FETCH_TIMEOUT);
+
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body,
+            signal: controller.signal,
+            // keep credentials omitted (anonymous requests to Apps Script /exec)
+          });
+          clearTimeout(id);
+          // Note: browser will block access to response body if CORS headers are missing.
+          // We still attempt to read JSON; server must include Access-Control-Allow-Origin.
+          const text = await res.text().catch(() => null);
+          let json = null;
+          try { json = text ? JSON.parse(text) : null } catch(e){}
+          return { ok: res.ok, status: res.status, text, json };
+        } finally {
+          clearTimeout(id);
         }
+      }
 
-        // Defensive DOM checks for required fields
-        const nameEl = form.querySelector('[name="name"]');
-        const emailEl = form.querySelector('[name="email"]');
-
-        const name = nameEl ? (nameEl.value || '').trim() : '';
-        const email = emailEl ? (emailEl.value || '').trim() : '';
-
-        if (!name || !email) {
-          statusMsg.textContent = 'Please provide your name and a valid email.';
-          statusMsg.style.color = '#ef4444';
-          if (!name) nameEl && nameEl.focus();
-          else emailEl && emailEl.focus();
-          return;
-        }
-
+      form.addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        if (inFlight) return;
         inFlight = true;
         submitBtn.disabled = true;
-        submitBtn.textContent = 'Sending…';
-        statusMsg.textContent = '';
-        statusMsg.style.color = '#0f172a';
+        submitBtn.textContent = 'Sending...';
+        clearStatus();
 
-        // Make sure the plan field is synced with selection
-        if (inputPlan) {
-          const selected = document.querySelector('.plan.selected');
-          if (selected && selected.dataset && selected.dataset.plan) {
-            inputPlan.value = selected.dataset.plan;
-          }
+        // Defensive gathering of fields (nullable)
+        const nameEl = form.querySelector('[name="name"]');
+        const emailEl = form.querySelector('[name="email"]');
+        const mobileEl = form.querySelector('[name="mobile"]');
+        const zipEl = form.querySelector('[name="zip"]');
+        const notesEl = form.querySelector('[name="notes"]');
+        const pageEl = form.querySelector('[name="page"]');
+        const planEl = form.querySelector('[name="plan"]');
+
+        const payload = {
+          page: pageEl ? (pageEl.value || '') : '',
+          name: nameEl ? (nameEl.value || '') : '',
+          email: emailEl ? (emailEl.value || '') : '',
+          mobile: mobileEl ? (mobileEl.value || '') : '',
+          zip: zipEl ? (zipEl.value || '') : '',
+          notes: notesEl ? (notesEl.value || '') : '',
+          plan: planEl ? (planEl.value || '') : ''
+        };
+
+        // Basic client-side validation (email required)
+        if (!payload.email || !payload.name) {
+          showStatus('Please enter your name and email.', 'error');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Join Waitlist';
+          inFlight = false;
+          return;
         }
 
-        // Build URL-encoded body (simple request to avoid preflight where possible)
-        const bodyParams = lowercaseParamsFromForm(form);
-
-        // Timeout + abort support
-        const controller = new AbortController();
-        const timeoutMs = 15000; // 15s
-        const timeoutId = setTimeout(() => {
-          controller.abort();
-        }, timeoutMs);
-
-        debugLog('Submitting to', ENDPOINT, 'body:', Object.fromEntries(bodyParams.entries()));
+        // Convert to application/x-www-form-urlencoded
+        const urlEncoded = new URLSearchParams(payload).toString();
 
         try {
-          const response = await fetch(ENDPOINT, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
-            },
-            body: bodyParams.toString(),
-            signal: controller.signal,
-            mode: 'cors',
-            credentials: 'omit'
-          });
+          const result = await postData(ENDPOINT, urlEncoded, FETCH_TIMEOUT);
 
-          clearTimeout(timeoutId);
-
-          // If browser blocked CORS, fetch will throw, or response.ok may be false.
-          if (!response.ok) {
-            // Try to read text/json for diagnostics, but wrap in try/catch
-            let text = '';
-            try { text = await response.text(); } catch (err) { text = '[unreadable]'; }
-            console.warn('Server returned non-OK status', response.status, text);
-            statusMsg.textContent = 'Server error — please try again later.';
-            statusMsg.style.color = '#ef4444';
-            debugLog('Server response non-ok', response.status, text);
-            return;
-          }
-
-          // Try parse JSON, fallback to text
-          let payload;
-          try {
-            payload = await response.json();
-            debugLog('Server JSON response', payload);
-          } catch (err) {
-            try {
-              const txt = await response.text();
-              payload = { text: txt };
-              debugLog('Server text response', txt);
-            } catch (err2) {
-              payload = { error: 'unreadable response' };
-              debugLog('Response read error', err2);
+          if (!result) {
+            showStatus('Network error — no response. Please try again.', 'error');
+            console.error('No result from fetch');
+          } else if (!result.ok) {
+            // When server responds but with non-2xx
+            const msg = (result.json && result.json.error) || result.text || 'Server error. Try again later.';
+            showStatus(`Server error: ${msg}`, 'error');
+            console.warn('Server responded', result.status, result.text);
+          } else {
+            // Success branch
+            // If server returns JSON with ok:true treat as success; otherwise rely on HTTP OK.
+            const maybeOk = result.json && (result.json.ok === true || result.json.ok === 'true');
+            if (maybeOk || result.ok) {
+              showStatus('Thanks — you’re on the waitlist. We’ll reach out soon.', 'success');
+              // clear form fields (preserve plan selection)
+              try { form.reset(); } catch(e){ /* ignore */ }
+              // restore hidden plan value after reset (reset may clear hidden inputs)
+              if (planField) planField.value = payload.plan || initialPlan;
+              // re-select correct card visually
+              setSelectedPlan(planField.value || initialPlan);
+            } else {
+              // Response body didn't indicate success — show returned message if present
+              const msg = (result.json && result.json.error) || result.text || 'Unexpected server response.';
+              showStatus(`Error: ${msg}`, 'error');
+              console.warn('Unexpected success response:', result);
             }
           }
-
-          // Determine success from payload.ok or server conventions
-          const ok = (payload && (payload.ok === true || payload.status === 'success' || payload.result === 'ok' || payload.success === true));
-          if (ok || (payload && payload.text && payload.text.toLowerCase().includes('ok'))) {
-            statusMsg.textContent = 'Thanks — you are on the waitlist!';
-            statusMsg.style.color = '#059669';
-            form.reset();
-            // restore plan input after reset
-            (function restorePlanAfterReset(){
-              const selected = document.querySelector('.plan.selected');
-              if (selected && inputPlan) inputPlan.value = selected.dataset.plan || 'One-time';
-            })();
-            debugLog('Submission success', payload);
-          } else {
-            // Backend returned something but says not-ok (e.g., {ok:false, error:"Missing email"})
-            const errMsg = (payload && (payload.error || payload.message || payload.text)) || 'Unexpected server response';
-            statusMsg.textContent = 'Submission failed: ' + (String(errMsg));
-            statusMsg.style.color = '#ef4444';
-            debugLog('Submission failed', payload);
-          }
-
         } catch (err) {
-          // Fetch failure (network, CORS, aborted)
-          debugLog('Fetch error', err);
-          if (err.name === 'AbortError') {
-            statusMsg.textContent = 'Request timed out — please try again.';
-            statusMsg.style.color = '#ef4444';
+          if (err && err.name === 'AbortError') {
+            showStatus('Request timed out. Please check your connection and try again.', 'error');
           } else {
-            // Likely network or CORS blocked (TypeError often)
-            statusMsg.textContent = 'Network error — please try again.';
-            statusMsg.style.color = '#ef4444';
-            // If CORS: console will show more details in DevTools; we log for debug UI
-            debugLog('Fetch exception', err && err.message ? err.message : err);
+            showStatus('Network error — please try again.', 'error');
+            console.error('Fetch error', err);
           }
         } finally {
-          clearTimeout(timeoutId);
-          inFlight = false;
           submitBtn.disabled = false;
-          submitBtn.textContent = 'Join waitlist';
+          submitBtn.textContent = 'Join Waitlist';
+          inFlight = false;
         }
-      }
+      });
 
-      // Attach handler safely
-      form.addEventListener('submit', handleSubmit, { passive: false });
-
-      // Expose debug toggle if wanted
-      window.__rrDebug = function(on){
-        if (on) {
-          debugBox.style.display = 'block';
-        } else {
-          debugBox.style.display = 'none';
-        }
-      };
-
-      // Quick health-check helper you can call from console:
-      window.__rrHealthCheck = async function(){
-        try {
-          const res = await fetch(ENDPOINT, { method: 'OPTIONS' });
-          console.log('OPTIONS status', res.status, res.headers);
-        } catch (err) { console.error('Health check failed', err); }
-      };
-
-      // Helpful automatic console hint
-      debugLog('ReturnReady waitlist script attached. ENDPOINT:', ENDPOINT);
-      if (ENDPOINT === 'REPLACE_WITH_YOUR_EXEC_URL') {
-        statusMsg.textContent = 'Config: update ENDPOINT in the script before submitting.';
-        statusMsg.style.color = '#b45309';
-      }
+      // Accessibility: allow pressing Enter while focused on plan cards.
     })();
   </script>
 </body>
