@@ -239,4 +239,18 @@
           try {
             const res = await fetch(ENDPOINT, { method: 'GET', mode: 'cors' });
             console.log('GET status', res.status, res.statusText);
-            console.log('Headers:',
+            console.log('Headers:', [...res.headers.entries()]);
+            const txt = await res.text();
+            console.log('Body:', txt);
+          } catch(err){
+            console.error('GET test failed', err);
+          }
+        }
+      };
+
+      // Initialize plan hidden input to the selected UI option
+      inputPlan.value = document.querySelector('.plan.selected')?.dataset?.plan || 'One-time';
+    })();
+  </script>
+</body>
+</html>
