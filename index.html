@@ -22,4 +22,267 @@
     h1 { margin:0 0 6px 0; font-size:20px; }
     p.lead { margin:0; color:var(--muted); font-size:14px; }
     .plans { display:flex; gap:12px; margin:16px 0; flex-wrap:wrap; }
-    .plan { flex:1 1 180px; border:1px
+    .plan { flex:1 1 180px; border:1px solid var(--border); border-radius:10px; padding:12px; cursor:pointer; background:var(--card); transition:box-shadow .16s, border-color .16s; }
+    .plan strong { display:block; font-size:15px; }
+    .plan .price { color:var(--muted); font-size:13px; margin-top:8px; }
+    .plan.selected { border-color:var(--accent); box-shadow:0 10px 30px rgba(14,165,233,0.08); }
+    form { margin-top:6px; }
+    label { display:block; margin-bottom:6px; font-size:13px; color:#334155; }
+    input[type="text"], input[type="email"], input[type="tel"], textarea { width:100%; padding:9px 10px; border-radius:8px; border:1px solid #e6eef6; margin-bottom:10px; box-sizing:border-box; font-size:14px; background:#fff; color:var(--text); }
+    textarea { min-height:88px; resize:vertical; }
+    .row { display:flex; gap:10px; }
+    .row > * { flex:1; }
+    .actions { display:flex; gap:10px; align-items:center; margin-top:8px; }
+    button { padding:10px 14px; border-radius:10px; border:0; background:var(--accent); color:white; font-weight:700; cursor:pointer; }
+    button[disabled] { opacity:0.6; cursor:not-allowed; }
+    .msg { font-size:14px; margin-left:8px; font-weight:600; }
+    .muted { color:var(--muted); font-size:13px; }
+    @media (max-width:520px) {
+      .plans { gap:10px; }
+      .plan { flex:1 1 100%; }
+      .row { flex-direction:column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <header>
+        <h1>Join the ReturnReady Waitlist</h1>
+        <p class="lead">Early access updates — we'll email you when your plan is available.</p>
+      </header>
+
+      <div class="plans" id="plans">
+        <div class="plan" data-plan="one-time" tabindex="0" aria-pressed="false">
+          <strong>One-time</strong>
+          <div class="price">$7 — One-time</div>
+        </div>
+        <div class="plan" data-plan="basic" tabindex="0" aria-pressed="false">
+          <strong>Basic</strong>
+          <div class="price">$20 / month</div>
+        </div>
+        <div class="plan" data-plan="unlimited" tabindex="0" aria-pressed="false">
+          <strong>Unlimited</strong>
+          <div class="price">$50 / month</div>
+        </div>
+      </div>
+
+      <form id="waitlist-form" novalidate>
+        <!-- Hidden: page identifier preserved -->
+        <input type="hidden" name="page" value="returnready-landing" />
+
+        <label for="full-name">Full name</label>
+        <input id="full-name" name="name" type="text" placeholder="Jane Doe" />
+
+        <label for="email">Email (required)</label>
+        <input id="email" name="email" type="email" placeholder="you@example.com" required />
+
+        <div class="row">
+          <div>
+            <label for="mobile">Mobile</label>
+            <input id="mobile" name="mobile" type="tel" placeholder="(555) 555-5555" />
+          </div>
+          <div>
+            <label for="zip">ZIP</label>
+            <input id="zip" name="zip" type="text" placeholder="94107" />
+          </div>
+        </div>
+
+        <label for="notes">Notes</label>
+        <textarea id="notes" name="notes" placeholder="Anything you'd like us to know"></textarea>
+
+        <div class="actions">
+          <button id="waitlist-submit" type="submit">Join Waitlist</button>
+          <div id="waitlist-message" class="msg" role="status" aria-live="polite"></div>
+        </div>
+        <p class="muted" style="margin-top:12px;">We respect your privacy — no spam.</p>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Endpoint left as you provided previously
+    const ENDPOINT = 'https://script.google.com/macros/s/AKfycbwneSsRBUhOkiMcE19kD8TWkYb-9FUyEuYlEqbjMksTgPg82erIxjGjB3uYBjAuRccc/exec';
+
+    const DEFAULT_TIMEOUT_MS = 15000;
+    const RETRY_ON_FAILURE = true;
+
+    function toUrlEncoded(obj) {
+      const params = new URLSearchParams();
+      for (const k in obj) {
+        if (!Object.prototype.hasOwnProperty.call(obj, k)) continue;
+        const v = obj[k];
+        if (v === undefined || v === null) continue;
+        params.append(k, String(v));
+      }
+      return params.toString();
+    }
+
+    async function postUrlEncoded(endpoint, paramsObj, opts = {}) {
+      const timeoutMs = opts.timeoutMs || DEFAULT_TIMEOUT_MS;
+      const retry = (opts.retry !== undefined) ? opts.retry : RETRY_ON_FAILURE;
+
+      async function attempt() {
+        const controller = new AbortController();
+        const signal = controller.signal;
+        const to = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: toUrlEncoded(paramsObj),
+            signal,
+          });
+          clearTimeout(to);
+          const text = await res.text().catch(() => null);
+          if (!res.ok) {
+            const err = new Error('Server returned ' + res.status);
+            err.status = res.status;
+            err.text = text;
+            throw err;
+          }
+          return { status: res.status, text };
+        } catch (err) {
+          clearTimeout(to);
+          if (err.name === 'AbortError') {
+            const e2 = new Error('Timeout after ' + timeoutMs + 'ms');
+            e2.name = 'AbortError';
+            throw e2;
+          }
+          throw err;
+        }
+      }
+
+      try {
+        return await attempt();
+      } catch (firstErr) {
+        console.warn('First submit attempt failed:', firstErr);
+        if (retry) {
+          try {
+            return await attempt();
+          } catch (secondErr) {
+            console.error('Retry failed:', secondErr);
+            throw secondErr;
+          }
+        }
+        throw firstErr;
+      }
+    }
+
+    // Plan selection UI (keeps visual layout)
+    (function setupPlanSelection() {
+      const plansEl = document.getElementById('plans');
+      if (!plansEl) return;
+      plansEl.addEventListener('click', (ev) => {
+        const card = ev.target.closest('.plan');
+        if (!card) return;
+        document.querySelectorAll('.plan').forEach(p => {
+          p.classList.remove('selected');
+          p.setAttribute('aria-pressed', 'false');
+        });
+        card.classList.add('selected');
+        card.setAttribute('aria-pressed', 'true');
+        let h = document.querySelector('input[name="plan"]');
+        if (!h) {
+          h = document.createElement('input');
+          h.type = 'hidden';
+          h.name = 'plan';
+          document.getElementById('waitlist-form').appendChild(h);
+        }
+        h.value = card.dataset.plan || '';
+      });
+
+      plansEl.addEventListener('keydown', (ev) => {
+        const card = ev.target.closest('.plan');
+        if (!card) return;
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          card.click();
+        }
+      });
+
+      // optional: pre-select first plan visually (comment out if undesired)
+      const first = plansEl.querySelector('.plan');
+      if (first) first.click();
+    })();
+
+    // Single-flight submit handler + reset on confirmed success
+    (function attachHandler() {
+      if (window.__waitlistHandlerAttached) return;
+      window.__waitlistHandlerAttached = true;
+
+      const form = document.getElementById('waitlist-form');
+      const submitBtn = document.getElementById('waitlist-submit');
+      const msgEl = document.getElementById('waitlist-message');
+      const originalBtnText = submitBtn ? (submitBtn.textContent || 'Join Waitlist') : 'Join Waitlist';
+
+      let inFlight = false;
+
+      if (!form) return;
+
+      function setMessage(text, color) {
+        msgEl.textContent = text || '';
+        msgEl.style.color = color || '';
+      }
+
+      form.addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        if (inFlight) {
+          console.log('Submit suppressed: request already in flight');
+          return;
+        }
+
+        const emailEl = form.querySelector('input[name="email"]');
+        if (!emailEl || !emailEl.value.trim()) {
+          setMessage('Please enter your email.', 'red');
+          return;
+        }
+
+        const fd = new FormData(form);
+        const payload = {};
+        for (const [k, v] of fd.entries()) payload[k] = v;
+
+        inFlight = true;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
+        setMessage('', '');
+
+        try {
+          const res = await postUrlEncoded(ENDPOINT, payload, { timeoutMs: DEFAULT_TIMEOUT_MS, retry: true });
+          console.info('Submission success', res);
+          setMessage("Thanks — you're on the waitlist!", 'green');
+          form.reset();
+          document.querySelectorAll('.plan').forEach(p => p.classList.remove('selected'));
+          // restore plan hidden input cleared
+          const planInput = form.querySelector('input[name="plan"]');
+          if (planInput) planInput.value = '';
+        } catch (err) {
+          console.error('Submission failed', err);
+          let userMsg = 'Network error — please try again.';
+          if (err.name === 'AbortError') userMsg = 'Request timed out — please try again.';
+          else if (err.status === 400 || err.status === 422) userMsg = 'Submission rejected — please check your inputs.';
+          else if (err.status >= 500) userMsg = 'Server error — please try again later.';
+          setMessage(userMsg, 'red');
+        } finally {
+          inFlight = false;
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+        }
+      });
+    })();
+
+    // Debug helper callable from console: window._waitlistDebug()
+    window._waitlistDebug = async function () {
+      const sample = { name: 'Debug User', email: 'debug@example.com', mobile: '555-555-5555', zip: '00000', notes: 'debug', page: 'debug', plan: '' };
+      try {
+        const res = await postUrlEncoded(ENDPOINT, sample, { timeoutMs: 10000, retry: false });
+        console.log('Debug POST success', res);
+        return res;
+      } catch (err) {
+        console.error('Debug POST failed', err);
+        throw err;
+      }
+    };
+  </script>
+</body>
+</html>
